@@ -197,7 +197,7 @@ class Transmission {
       lastPeriodMicros = microsNow - lastTickMicros; 
       lastTickMicros = microsNow; 
     }
-  
+
     //DO NOT CALL APART FROM CALIBRATE()
     float getInputRpmBlocking(const uint16_t measureIntervalMs) {
       const int64_t startCount = encoder.getCount();
@@ -414,8 +414,8 @@ class Transmission {
           write(targetPwm, direction);
           if (mode == Mode::RevMatch) {
             const bool rpmDifferenceIsTolerable =
-              inputRpm >= fabsf(rpms.input) - REVMATCH_TOLERANCE_RPM &&
-              inputRpm <= fabsf(rpms.input) + REVMATCH_TOLERANCE_RPM;
+              fabsf(rpms.input) >= targetInputRpm - REVMATCH_TOLERANCE_RPM &&
+              fabsf(rpms.input) <= targetInputRpm + REVMATCH_TOLERANCE_RPM;
             if (rpmDifferenceIsTolerable) {
               message = Message::RevMatchCompleted; 
             } else {
