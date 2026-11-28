@@ -103,6 +103,7 @@ struct RotationSpeeds {
 struct InputSample {
   int64_t count = 0;
   unsigned long micros = 0;
+  InputSample () = default;
   InputSample(const int64_t count, const unsigned long micros) : count(count), micros(micros) {}
 };
 
@@ -137,7 +138,7 @@ class Transmission {
     uint8_t pin_hallSensor1; 
     uint8_t pin_hallSensor2; 
     static constexpr float countsPerRev = 275.0f;
-    static constexpr unsigned long DEFAULT_INPUT_RPM_SAMPLE_INTERVAL_MICROS = 10000;
+    static constexpr unsigned long DEFAULT_INPUT_RPM_SAMPLE_INTERVAL_MICROS = 50000;
     ESP32Encoder encoder;
 
     InputSample inputSamples[INPUT_SAMPLES];
@@ -196,10 +197,7 @@ class Transmission {
       lastPeriodMicros = microsNow - lastTickMicros; 
       lastTickMicros = microsNow; 
     }
-
-    //Helper Function to get inputRpm. Blocking. 
-    //We need this seperate function because we cannot use getRotationalSpeeds() in the calibration process, 
-    //because it uses the lastMeasuredInputRpm which is only updated every HALL_SAMPLE_INTERVAL_MS. 
+  
     //DO NOT CALL APART FROM CALIBRATE()
     float getInputRpmBlocking(const uint16_t measureIntervalMs) {
       const int64_t startCount = encoder.getCount();
@@ -254,7 +252,6 @@ class Transmission {
         }
         write(0, Direction::Forward); 
         delay(CALIBRATION_SETTLE_MS);
-        this->lastCount = encoder.getCount();
         Serial.println("Transmission calibration finished. Now sanity-checking measured values...");
         //Little Sanity Check of the values:
         //If the check fails, the calibration is marked faulty
@@ -302,6 +299,7 @@ class Transmission {
     }
 
     RotationSpeeds getRotationalSpeeds() {
+      const unsigned long lastTick = lastTickMicros;
       const unsigned long microsNow = micros();
 
       //input
@@ -312,7 +310,6 @@ class Transmission {
       const float inputRpm = getInputRpm(DEFAULT_INPUT_RPM_SAMPLE_INTERVAL_MICROS);
 
       //output
-      const unsigned long lastTick = lastTickMicros;
       const unsigned long sinceLastTick = microsNow - lastTick;
       const unsigned long lastPeriod = lastPeriodMicros;
       //Idee dahinter: Wenn der letzte Tick länger her ist, als die Länge der letzten Periode,
@@ -417,8 +414,8 @@ class Transmission {
           write(targetPwm, direction);
           if (mode == Mode::RevMatch) {
             const bool rpmDifferenceIsTolerable =
-              inputRpm >= targetInputRpm - REVMATCH_TOLERANCE_RPM &&
-              inputRpm <= targetInputRpm + REVMATCH_TOLERANCE_RPM;
+              inputRpm >= fabsf(rpms.input) - REVMATCH_TOLERANCE_RPM &&
+              inputRpm <= fabsf(rpms.input) + REVMATCH_TOLERANCE_RPM;
             if (rpmDifferenceIsTolerable) {
               message = Message::RevMatchCompleted; 
             } else {
