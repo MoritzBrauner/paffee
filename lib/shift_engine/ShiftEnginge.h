@@ -103,6 +103,7 @@ struct RotationSpeeds {
 struct InputSample {
   int64_t count = 0;
   unsigned long micros = 0;
+  InputSample(const int64_t count, const unsigned long micros) : count(count), micros(micros) {}
 };
 
 class Transmission {
@@ -135,26 +136,14 @@ class Transmission {
 
     uint8_t pin_hallSensor1; 
     uint8_t pin_hallSensor2; 
-    Timer hallTimer = Timer(HALL_SAMPLE_INTERVAL_MS);
-    static constexpr float countsPerRev = 275.0f; 
-    static constexpr unsigned long HALL_SAMPLE_INTERVAL_MS = 50;
-    ESP32Encoder encoder; 
-    int64_t lastCount = 0; 
-    float lastMeasuredInputRpm = 0; 
+    static constexpr float countsPerRev = 275.0f;
+    static constexpr unsigned long DEFAULT_INPUT_RPM_SAMPLE_INTERVAL_MICROS = 10000;
+    ESP32Encoder encoder;
 
     InputSample inputSamples[INPUT_SAMPLES];
     uint8_t inputHead = 0;
 
-    void sampleInput() {
-      const unsigned long microsNow = micros();
-      if (microsNow - inputSamples[inputHead].micros < 1000) return; 
-      inputHead = (inputHead + 1) % INPUT_SAMPLES; 
-
-      inputSamples[inputHead].micros = microsNow;
-      inputSamples[inputHead].count = encoder.getCount();
-    }
-
-    float getInputRpm(const unsigned long windowMicros) {
+    float getInputRpm (const unsigned long windowMicros) const {
       const InputSample& newest = inputSamples[inputHead];
       for (uint8_t i = 1; i < INPUT_SAMPLES; i++) {
         const InputSample& older = inputSamples[(inputHead + INPUT_SAMPLES - i) % INPUT_SAMPLES];
@@ -169,7 +158,7 @@ class Transmission {
     void resetInputSamples() {
       const InputSample now = {encoder.getCount(), micros()};
       for (InputSample& sample : inputSamples) {
-        sample = now; 
+        sample = now;
       }
     }
     
@@ -284,7 +273,10 @@ class Transmission {
           }
         }
         Serial.println("Sanity Check passed. Transmission is calibrated.");
-        resetInputSamples(); 
+
+        //Set all InputSamples to the current encoder count
+        resetInputSamples();
+
         this->calibrated = true;
         return true;
     }
@@ -310,19 +302,17 @@ class Transmission {
     }
 
     RotationSpeeds getRotationalSpeeds() {
-      sampleInput(); 
+      const unsigned long microsNow = micros();
 
       //input
-      if (hallTimer.fires()) {
-        const int64_t now =  encoder.getCount();
-        const long delta = now - lastCount;
-        lastCount = now; 
-        lastMeasuredInputRpm = delta * 60000.0f / (HALL_SAMPLE_INTERVAL_MS * countsPerRev);
+      if (microsNow - inputSamples[inputHead].micros >= 1000) {
+        inputHead = (inputHead + 1) % INPUT_SAMPLES;
+        inputSamples[inputHead]= InputSample(encoder.getCount(), microsNow);
       }
+      const float inputRpm = getInputRpm(DEFAULT_INPUT_RPM_SAMPLE_INTERVAL_MICROS);
+
       //output
-      //Erst den Zeitstempel kopieren, dann micros() lesen: Kommt die ISR dazwischen, wäre lastTickMicros sonst neuer als microsNow und die Differenz liefe über.
       const unsigned long lastTick = lastTickMicros;
-      const unsigned long microsNow = micros();
       const unsigned long sinceLastTick = microsNow - lastTick;
       const unsigned long lastPeriod = lastPeriodMicros;
       //Idee dahinter: Wenn der letzte Tick länger her ist, als die Länge der letzten Periode,
@@ -335,7 +325,7 @@ class Transmission {
         const unsigned long effectivePeriod = std::max(lastPeriod, sinceLastTick);
         lastMeasuredOutputRpm = 60000000.0f / effectivePeriod / 32;
       }
-      return RotationSpeeds(lastMeasuredInputRpm, lastMeasuredOutputRpm); 
+      return RotationSpeeds(inputRpm, lastMeasuredOutputRpm);
     }
 
     /*Get both input and output RPM.
