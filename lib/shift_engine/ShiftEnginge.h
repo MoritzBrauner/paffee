@@ -6,6 +6,7 @@
 #include <ESP32Encoder.h>
 #include <ESP32Servo.h>
 #include <math.h>
+#include <algorithm>
 
 constexpr float GEAR_RATIO_FIRST = 13.0f / 47;
 constexpr float GEAR_RATIO_SECOND = 28.0f / 32;
@@ -109,6 +110,12 @@ struct InputSample {
 
 class Transmission {
   private:
+    constexpr static float REVMATCH_KP = 1.0f; //PWM je rpm Abweichung
+    constexpr static float REVMATCH_KI = 7.5f; //PWM je rpm Abweichung je Sekunde
+    constexpr static float REVMATCH_I_LIMIT = 300.0f; //pwm 
+    float revmatchIntegral = 0; //die aufsummierte Korrektur 
+    unsigned long lastRevmatchMicros = 0; 
+
     bool initialized = false;
     bool calibrated = false;
 
@@ -286,6 +293,8 @@ class Transmission {
       this->mode = m;
       //clear message 
       this->message = Message::Happy; 
+      this->revmatchIntegral = 0;
+      this->lastRevmatchMicros = micros();
     }
 
     void setTargetGear(const Gear gear) {
@@ -396,7 +405,11 @@ class Transmission {
         //   }
         // } 
         } else {      
-          const float inputRpm = fabsf(getInputRpm(10UL * 1000)); 
+          const float inputRpm = fabsf(getInputRpm(10UL * 1000));
+          //Zeit seit dem letzten Durchlauf, fuer den I-Anteil
+          const unsigned long microsNow = micros();
+          const float dt = (microsNow - lastRevmatchMicros) / 1000000.0f;
+          lastRevmatchMicros = microsNow;
 
           const float targetInputRpm = rpms.output * (1/targetRatio); 
           float targetPwm = getTargetPwmByRpm(targetInputRpm); 
@@ -409,7 +422,17 @@ class Transmission {
           if (inputRpmIsBelowThreshold) {
             targetPwm = 1023;   
           } else if (inputRpmIsAboveThreshold) {
-            targetPwm = 0; 
+            targetPwm = 0;
+          } else if (mode == Mode::RevMatch) {
+            //Im Band: Kennlinie + P + I. Nur im RevMatch, in Stufe 1 (Mode::Shift) ist die Klaue noch drin
+            const float error = targetInputRpm - inputRpm;
+            const float unclamped = targetPwm + REVMATCH_KP * error + revmatchIntegral;
+            //Anti-Windup: nicht weiter aufsummieren, wenn die PWM schon am Anschlag steht und der Fehler weiter dorthin drueckt
+            const bool saturated = (unclamped >= 1023 && error > 0) || (unclamped <= 0 && error < 0);
+            if (!saturated) {
+              revmatchIntegral = std::clamp(revmatchIntegral + REVMATCH_KI * error * dt, -REVMATCH_I_LIMIT, REVMATCH_I_LIMIT);
+            }
+            targetPwm = std::clamp(targetPwm + REVMATCH_KP * error + revmatchIntegral, 0.0f, 1023.0f);
           }
           write(targetPwm, direction);
           if (mode == Mode::RevMatch) {
