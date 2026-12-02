@@ -25,8 +25,13 @@ class SingleUseStagedTimer: public StagedTimer {
     private:
         bool enabled;  
         bool paused; 
+        //Optional: eigene Dauer je Stufe in ms, Laenge = stages. nullptr -> alle Stufen gleich lang
+        const unsigned long* stageIntervalsMs = nullptr;
+        void applyStageInterval();
     public:
         SingleUseStagedTimer(unsigned long ms, uint8_t stages, bool enabled = true);
+        //Jede Stufe bekommt ihre eigene Dauer. Das Array muss so lange leben wie der Timer (z. B. constexpr)
+        SingleUseStagedTimer(const unsigned long* stageIntervalsMs, uint8_t stages, bool enabled = true);
         uint8_t getStage(); 
         void reset(bool start); 
         //void disable(); 

@@ -46,7 +46,7 @@ Bauschablone), ist **veraltet** und entsprechend markiert. Maßgeblich ist das C
 | Akku | 3S LiPo 11,1 V, 1500 mAh (vorhandene Airsoft-Packs), Wechselschacht im Motordeck; rechnerisch ~24 min Fahrt im hohen Gang je Pack |
 | Fahrantrieb | 2× JGB37-520, 12 V, 6,25:1, 1600 min⁻¹, Blockiermoment ~0,09 Nm (Herstellertabelle), Hall-Encoder; Motortreiber Cytron MDD10A, angesteuert per PWM + Richtungspin |
 | Getriebe | je Seite Zweiganggetriebe **28:32** und **13:47** mit **Reibkupplungen** (mit Schleifpapier beklebt), danach Seitenvorgelege **13:47** |
-| Schaltung | Getriebe links/rechts gespiegelt, **ein Servo** (Futaba S3003) dazwischen schaltet beide gleichzeitig über ein Gestänge |
+| Schaltung | Getriebe links/rechts gespiegelt, **ein Servo** (Miuzei DS3218, 270°-Version) dazwischen schaltet beide gleichzeitig über ein Gestänge |
 | Fahrleistung | rechnerisch bei 7 kg in der Ebene: hoher Gang ~1,8 km/h (knapp über der Dauergrenze der Motoren), niedriger Gang ~1,0 km/h. Steigungen und Wenden auf der Stelle nur im niedrigen Gang — der Antrieb ist leistungsbegrenzt (~3 W je Motor) |
 | Rechner | ESP32 (DevKit, `esp32dev`), Arduino-Framework; Turm-Slave ESP32-C3 über CAN geplant |
 | Funk | nRF24L01+PA+LNA, eigenes Protokoll (WLAN im Fahrbetrieb aus) |

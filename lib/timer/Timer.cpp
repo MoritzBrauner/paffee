@@ -30,13 +30,30 @@ SingleUseStagedTimer::SingleUseStagedTimer(unsigned long ms, uint8_t stages, boo
     this->paused = false;
 }
 
+SingleUseStagedTimer::SingleUseStagedTimer(const unsigned long* stageIntervalsMs, uint8_t stages, bool enabled): StagedTimer(stageIntervalsMs[0], stages) {
+    this->enabled = enabled;
+    this->paused = false;
+    this->stageIntervalsMs = stageIntervalsMs;
+}
+
+//Intervall auf die Dauer der aktuellen Stufe setzen (nur mit Stufen-Array)
+void SingleUseStagedTimer::applyStageInterval() {
+    if (stageIntervalsMs == nullptr) return;
+    if (currentStage < 1 || currentStage > stages) return;
+    this->interval = stageIntervalsMs[currentStage - 1] * 1000UL;
+}
+
 uint8_t SingleUseStagedTimer::getStage() {
     if (!isEnabled()) return 0;
     if (paused) return currentStage;  
-    if (fires()) currentStage ++; 
+    if (fires()) {
+        currentStage ++;
+        applyStageInterval();
+    }
     if (currentStage > stages) {
         this->enabled = false; 
         this->currentStage = 1; 
+        applyStageInterval();
         return 0; 
     }
     return currentStage; 
@@ -46,6 +63,7 @@ void SingleUseStagedTimer::reset(bool start) {
     this->lastTick = micros();
     this->paused = false;  
     this->currentStage = 1; 
+    applyStageInterval();
     if (start) this->enabled = true; 
 } 
         //void disable(); 
@@ -62,5 +80,6 @@ void SingleUseStagedTimer::advance() {
     this->paused = false; 
     this->lastTick = micros(); 
     this->currentStage++; 
+    applyStageInterval();
     //this->getStage(); 
 }  

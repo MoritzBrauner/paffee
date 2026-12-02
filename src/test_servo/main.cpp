@@ -1,32 +1,31 @@
 #include <Arduino.h>
 #include <ESP32Servo.h>
+#include "pins.h"
+#include <ShiftEnginge.h>
 
-// Testprogramm: faehrt einen Futaba S3003 langsam durch seinen Stellbereich.
+// Testprogramm: faehrt den Schaltservo (DS3218, 270-Grad-Version) langsam
+// zwischen den Gang-Endlagen der Firmware hin und her.
 //
 //   pio run -e test_servo -t upload -t monitor
 //
-// VORSICHT: Faehrt der Servo gegen seinen mechanischen Anschlag, brummt er,
-// zieht Dauerstrom und zerlegt sich auf Dauer das Getriebe. Deshalb startet
-// dieser Test im konservativen Bereich 1000-2000 us. Wie du ihn sauber
-// ausweitest, steht unten bei PULSE_MIN_US.
-
-constexpr int SERVO_PIN = 5;   // freier GPIO, kein Strapping-Pin
-
-// Der S3003 ist ein analoger Standard-Servo: 50 Hz Rahmen, Neutral bei ~1500 us.
-constexpr int PULSE_MID_US = 1500;
-
-// Stellbereich des Sweeps. 1000/2000 us sind der sichere Standardbereich
-// (grob 90-100 Grad). Der S3003 kann meist mehr.
+// Endlagen, Pin und Ansteuerung kommen aus ShiftEnginge.h bzw. pins.h, damit
+// der Test genau das faehrt, was die Firmware beim Schalten faehrt:
+// 1. Gang SERVO_FIRST_US, Neutral SERVO_MIDDLE_US, 2. Gang SERVO_SECOND_US
+// (+-45 Grad, 16 Bit).
 //
-// Zum Ausloten der echten Endlagen: in 50-us-Schritten erweitern
-// (950/2050, dann 900/2100, ...) und zuhoeren. Sobald der Servo an einer
-// Endlage brummt, ohne sich weiterzudrehen, ist der Anschlag erreicht
-// -> sofort wieder 50-100 us zurueck und dort belassen.
-//constexpr int PULSE_MIN_US = 500  ;
-//constexpr int PULSE_MAX_US = 2500;
+// VORSICHT beim +-45-Grad-Gestaenge: Es gibt keinen Totpunkt mehr. Faehrt der
+// Servo ueber die Gang-Endlage hinaus, drueckt er die Muffe mit voller Kraft
+// gegen den Anschlag (brummt, zieht Dauerstrom, zerlegt gedruckte Teile).
+// Deshalb hier NICHT einfach den Bereich aufziehen. Zum Ausmessen der echten
+// Endlagen PULSE_EXTRA_US in kleinen Schritten (5-10 us = 0,7-1,4 Grad)
+// erhoehen und zuhoeren bzw. Strom beobachten. Sobald der Servo in der Endlage
+// brummt, ist der Anschlag erreicht -> zurueck und die Endlage in ShiftEnginge.h
+// (SERVO_FIRST_US / SERVO_SECOND_US) entsprechend eintragen.
 
-constexpr int PULSE_MIN_US = 1500 - 670;
-constexpr int PULSE_MAX_US = 1500 + 670;
+constexpr int PULSE_EXTRA_US = 0;  // zusaetzlich ueber die Firmware-Endlagen hinaus
+
+constexpr int PULSE_MIN_US = SERVO_FIRST_US - PULSE_EXTRA_US;
+constexpr int PULSE_MAX_US = SERVO_SECOND_US + PULSE_EXTRA_US;
 
 constexpr int STEP_US       = 5;    // Schrittweite pro Update
 constexpr int STEP_DELAY_MS = 20;   // Tempo: kleiner = schneller
@@ -56,40 +55,39 @@ void setup() {
   delay(300);
 
   Serial.println();
-  Serial.println("=== Servo-Test S3003 ===");
-  Serial.printf("Pin: GPIO%d   Bereich: %d..%d us\n",
-                SERVO_PIN, PULSE_MIN_US, PULSE_MAX_US);
+  Serial.println("=== Servo-Test Schaltservo DS3218 ===");
+  Serial.printf("Pin: GPIO%d   Bereich: %d..%d us (Neutral %d us)\n",
+                PIN_SHIFT_SERVO, PULSE_MIN_US, PULSE_MAX_US, SERVO_MIDDLE_US);
 
-  // Der ESP32 erzeugt das Signal mit einem seiner LEDC-Timer.
+  // Gleiche Ansteuerung wie Drivetrain::init(): LEDC-Timer 0, 50 Hz, 16 Bit.
+  // setTimerWidth(16) muss NACH attach() kommen (attach() setzt auf 10 Bit
+  // zurueck) und direkt danach writeMicroseconds().
   ESP32PWM::allocateTimer(0);
-
-  servo.setPeriodHertz(50);  // analoger Servo -> 50 Hz. NICHT hochdrehen.
+  servo.setPeriodHertz(50);
 
   // Bewusst weiter aufgezogen als der Sweep-Bereich: attach() begrenzt
-  // writeMicroseconds() hart. So kannst du oben PULSE_MIN/MAX aendern,
+  // writeMicroseconds() hart. So kannst du oben PULSE_EXTRA_US aendern,
   // ohne hier nachziehen zu muessen.
-  servo.attach(SERVO_PIN, 500, 2500);
+  servo.attach(PIN_SHIFT_SERVO, 500, 2500);
+  servo.setTimerWidth(16);
 
   Serial.println("Fahre auf Mittelstellung...");
-  servo.writeMicroseconds(PULSE_MID_US);
+  servo.writeMicroseconds(SERVO_MIDDLE_US);
   delay(1000);
-
-
 
   Serial.println("Start.");
 }
 
 void loop() {
-  Serial.println("Fahre hoch..");
-  sweepTo(PULSE_MID_US, PULSE_MAX_US);
+  Serial.println("Fahre in den 2. Gang..");
+  sweepTo(SERVO_MIDDLE_US, PULSE_MAX_US);
   delay(HOLD_MS);
 
-  Serial.println("Fahre runter..");
+  Serial.println("Fahre in den 1. Gang..");
   sweepTo(PULSE_MAX_US, PULSE_MIN_US);
   delay(HOLD_MS);
 
-  Serial.println("In Mittelstellung.."); 
-  servo.writeMicroseconds(PULSE_MID_US);
+  Serial.println("In Mittelstellung..");
+  sweepTo(PULSE_MIN_US, SERVO_MIDDLE_US);
   delay(HOLD_MS);
-
 }

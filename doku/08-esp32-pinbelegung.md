@@ -129,10 +129,13 @@ Ansicht von oben, Antenne oben, USB unten. Zusammengehörige Signale liegen nebe
   Encoder-Kanal: Der Zähler (PCNT) filtert Pulse unter 3 µs weg. Die Lichtschranke, die per
   Interrupt läuft, liegt auf 35, wo der Fehler nicht auftritt. Die Akku-Spannung liegt auf ADC1:
   WLAN läuft laut 06 im Pit-Modus, und mit aktivem WLAN liefert ADC2 nur 0.
-- **LEDC:** Servos auf 0/1 (Timer 0, 50 Hz), Motoren auf 2/3 (Timer 1, 20 kHz), STEP auf 4
+- **LEDC:** Servos auf 0/1 (Timer 0, 50 Hz, 16 Bit), Motoren auf 2/3 (Timer 1, 20 kHz), STEP auf 4
   (Timer 2), BB-PWM auf 6 (Timer 3). Kanal 5 frei lassen, er teilt sich den Timer mit STEP. Der
   Höhenservo muss bei 50 Hz bleiben, sonst bleibt ESP32Servo wegen `allocateTimer(0)` in einer
-  Endlosschleife hängen.
+  Endlosschleife hängen. Er muss außerdem 16 Bit nutzen wie der Schaltservo: Die Auflösung gilt
+  für den ganzen Timer, mit 10 Bit legt ein Servo den anderen still, ohne Warnung. Also auch dort
+  `setTimerWidth(16)` direkt nach `attach()` und sofort `writeMicroseconds()` — vor `attach()`
+  wirkt es nicht, weil `attach()` auf 10 Bit zurücksetzt.
 
 ## Folgen für die Firmware
 
