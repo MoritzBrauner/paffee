@@ -1,0 +1,27 @@
+﻿Artikelnummer;Menge;Einzelpreis EUR;Summe EUR;Referenz;Wofuer;Hinweis
+LF 33 CV;1;0,57;0,57;U3;3,3-V-Regler fuer das Funkmodul;
+1N 5817;2;0,05;0,10;D1;Diode +6 V -> ESP (Verpolschutz);1 Reserve
+KERKO 100N;10;0,04;0,40;C2 C4 C8-C12;Keramik 100 nF, Stoerspitzen abfangen;3 Reserve
+RAD 1.000/16;1;0,21;0,21;C1;Elko 1000 uF, Puffer 6 V fuer die Servos;D 10 mm, RM 5
+WL1C477M0811M;1;0,10;0,10;C3;Elko 470 uF, Puffer am ESP;D 8 mm, RM 3,5, low ESR
+RAD 10/35;2;0,06;0,12;C5 C6;Elko 10 uF, Ein-/Ausgang LF33;D 5 mm, RM 2
+RAD 100/16;1;0,05;0,05;C7;Elko 100 uF am Funkmodul;RM 2,5
+METALL 10,0K;20;0,035;0,70;R1-R6 R8-R13 R15;Pull-up/Pull-down, Akkuteiler unten;Staffelpreis ab 10 Stk, 7 Reserve
+METALL 4,70K;1;0,10;0,10;R7;Pull-up GPIO0;
+METALL 47,0K;1;0,07;0,07;R14;Akkuteiler oben;
+FIS BL1 20 Z;2;1,55;3,10;U1;Buchsenleiste 1x20 fuer das ESP32 (auf 19 kuerzen);Hoehe am Teil pruefen (~8,5 mm)
+MPE 094-2-008;1;0,34;0,34;U2;Buchsenleiste 2x4 fuer das Funkmodul;Hoehe 8,5 mm
+ECON SL40G1E;1;0,67;0,67;J9 J10;Stiftleiste 1x40, 2x 3 Pins fuer die Servos abbrechen;
+MKDS 1,5 2 5,08;1;0,98;0,98;J1;Schraubklemme 6 V rein;begrenzte Stueckzahl
+JST XH2P ST;1;0,17;0,17;J8;Stecker Akku-Messung;
+JST XH3P ST;2;0,21;0,42;J3 J5;Stecker Lichtschranken;
+JST XH4P ST;2;0,20;0,40;J2 J4;Stecker Encoder;begrenzte Stueckzahl
+JST XH5P ST;1;0,25;0,25;J6;Stecker Motortreiber MDD10A;
+JST XH7P ST;1;0,30;0,30;J7;Stecker Turm;
+JST XH2P BU;1;0,05;0,05;Kabel J8;Gegenstecker Kabelseite;
+JST XH3P BU;2;0,09;0,18;Kabel J3 J5;Gegenstecker Kabelseite;
+JST XH4P BU;2;0,07;0,14;Kabel J2 J4;Gegenstecker Kabelseite;begrenzte Stueckzahl
+JST XH5P BU;1;0,07;0,07;Kabel J6;Gegenstecker Kabelseite;begrenzte Stueckzahl
+JST XH7P BU;1;0,19;0,19;Kabel J7;Gegenstecker Kabelseite;begrenzte Stueckzahl
+JST XH CKB;40;0,08;3,20;Kabel;Crimpkontakte 28-22 AWG (28 noetig);Crimpzange noetig
+DI 10MM;4;0,25;1,00;H1-H4;Abstandshuelsen M3 10 mm (optional);dazu 8x Schraube M3x6

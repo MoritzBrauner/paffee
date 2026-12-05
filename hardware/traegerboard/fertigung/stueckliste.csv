@@ -1,0 +1,28 @@
+﻿Pos;Menge;Referenzen;Wert;Beschreibung;Bauform;Bestellhinweis
+1;1;U1;ESP32-DevKit 38 Pin;Steckplatz NodeMCU-ESP32 (DevKitC, 38 Pin, Reihenabstand 25,4 mm): 2 Buchsenleisten 1x19;ESP32_DevKit_38pin_25.4mm;"2x Buchsenleiste 1x19, RM 2,54, gerade (oder 1x40 auf 19 kuerzen); DevKit selbst ist vorhanden"
+2;1;U2;nRF24L01+PA+LNA;Steckplatz Funkmodul nRF24L01+PA+LNA (SMA): Buchsenleiste 2x4;nRF24L01_PA_LNA_Buchse_2x04;"1x Buchsenleiste 2x4, RM 2,54, gerade; Modul vorhanden"
+3;1;U3;LF33CV;Spannungsregler 3,3 V / 500 mA fuer das Funkmodul (TO-220: 1 IN, 2 GND, 3 OUT);TO-220-3_Vertical;ST LF33CV (z. B. Reichelt LF 33 CV)
+4;1;J1;PWR;Schraubklemme 2-pol. RM 5,08: 1 = +6 V vom UBEC, 2 = GND;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Phoenix MKDS 1,5/2-5,08 oder kompatibel (z. B. AKL 101-02), mind. 10 A
+5;1;J2;ENC_L;Stecker Encoder links, JST XH 4-pol.;JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical;JST B4B-XH-A (stehend)
+6;1;J3;LB_L;Stecker Lichtschranke links, JST XH 3-pol.;JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend)
+7;1;J4;ENC_R;Stecker Encoder rechts, JST XH 4-pol.;JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical;JST B4B-XH-A (stehend)
+8;1;J5;LB_R;Stecker Lichtschranke rechts, JST XH 3-pol.;JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend)
+9;1;J6;MDD10A;Stecker Motortreiber Cytron MDD10A, JST XH 5-pol., 1:1 zur MDD-Leiste;JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical;JST B5B-XH-A (stehend)
+10;1;J7;TURM;Stecker Turm (Schrittmotortreiber + BB-Einheit), JST XH 7-pol.;JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical;JST B7B-XH-A (stehend)
+11;1;J8;AKKU;Stecker Akkuspannung (nur Messung, 3S), JST XH 2-pol.;JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical;JST B2B-XH-A (stehend)
+12;1;J9;SERVO_SCHALT;Stiftleiste Schaltservo 1x3: GND, +6 V, Signal;PinHeader_1x03_P2.54mm_Vertical;Stiftleiste 1x3, RM 2,54, gerade (von 1x40 abbrechen)
+13;1;J10;SERVO_HOEHE;Stiftleiste Hoehenservo 1x3: GND, +6 V, Signal;PinHeader_1x03_P2.54mm_Vertical;Stiftleiste 1x3, RM 2,54, gerade (von 1x40 abbrechen)
+14;1;D1;1N5817;Schottky-Diode 1 A / 20 V: +6 V -> 5V-Pin des DevKit, Verpolschutz (Ring = Kathode);D_DO-41_SOD81_P7.62mm_Horizontal;1N5817 (DO-41)
+15;1;C1;1000 µF/16V;Elko Puffer +6 V an J1 (Servos);CP_Radial_D10.0mm_P5.00mm;Elko 1000 uF / 16 V radial, D 10 mm, RM 5 (low-ESR), Hoehe egal
+16;7;C2 C4 C8 C9 C10 C11 C12;100 nF;C2: Keramik +6 V an J1 | C4: Keramik 5V-Pin DevKit | C8: Keramik am Funkmodul (3,3 V RF) | C9: Keramik GPIO36 -> GND, glaettet die Akkumessung | C10: Keramik 3,3 V an J2/J3 (Getriebe links) | C11: Keramik 3,3 V an J4/J5 (Getriebe rechts) | C12: Keramik 3,3 V an J7 (Turm);C_Disc_D5.0mm_W2.5mm_P5.00mm;Keramik 100 nF / 50 V, RM 5
+17;1;C3;470 µF/16V;Elko 5V-Pin DevKit (ueberbrueckt 6-V-Einbrueche);CP_Radial_D8.0mm_P3.50mm;Elko 470 uF / 16 V radial, D 8 mm, RM 3,5
+18;1;C5;10 µF/16V;Elko Eingang LF33;CP_Radial_D5.0mm_P2.00mm;Elko 10 uF / 16 V radial, D 5 mm, RM 2
+19;1;C6;10 µF/16V;Elko Ausgang LF33 (noetig fuer Stabilitaet);CP_Radial_D5.0mm_P2.00mm;Elko 10 uF / 16 V radial, D 5 mm, RM 2 (Elko, keine Keramik!)
+20;1;C7;100 µF/16V;Elko am Funkmodul (3,3 V RF);CP_Radial_D6.3mm_P2.50mm;Elko 100 uF / 16 V radial, D 6,3 mm, RM 2,5
+21;12;R1 R2 R3 R4 R5 R6 R8 R9 R10 R11 R12 R13;10k;R1: Widerstand 10k, Pull-down GPIO12 (Strapping-Pin, Motor rechts aus) | R2: Widerstand 10k, Pull-down GPIO33 (Motor links aus) | R3: Widerstand 10k, Pull-down GPIO13 (Schaltservo ruhig beim Start) | R4: Widerstand 10k, Pull-down GPIO21 (Hoehenservo ruhig beim Start) | R5: Widerstand 10k, Pull-down GPIO22 (BB-Gate low) | R6: Widerstand 10k, Pull-down GPIO2 (STEP low, auch zum Flashen) | R8: Widerstand 10k, Pull-up GPIO5 nach 3,3 V (nRF CSN abgewaehlt) | R9: Widerstand 10k, Pull-down GPIO16 (nRF CE Standby) | R10: Widerstand 10k, Pull-up GPIO4 nach 3,3 V (nRF IRQ) | R11: Widerstand 10k, Pull-up GPIO39 nach 3,3 V (Encoder links A) | R12: Widerstand 10k, Pull-up GPIO34 nach 3,3 V (Encoder links B) | R13: Widerstand 10k, Pull-up GPIO35 nach 3,3 V (Lichtschranke links);0207 liegend, Lochabstand 7,62 mm (R1 R2 R3 R4 R5 R11 R12 R13) / 0207 liegend, Lochabstand 15,24 mm (R6 R9) / 0207 liegend, Lochabstand 10,16 mm (R8 R10);Metallschicht 1/4 W (0207), 1 % oder 5 %
+22;1;R7;4.7k;Widerstand 4.7k, Pull-up GPIO0 nach 3,3 V (Turmtreiber aus, GPIO0 beim Start high);0207 liegend, Lochabstand 10,16 mm;Metallschicht 1/4 W (0207), 1 % oder 5 %
+23;1;R14;47k 1%;Widerstand 47k, Spannungsteiler Akku oben (VBAT -> GPIO36);0207 liegend, Lochabstand 7,62 mm;Metallschicht 1/4 W (0207), 1 %
+24;1;R15;10k 1%;Widerstand 10k, Spannungsteiler Akku unten (GPIO36 -> GND);0207 liegend, Lochabstand 7,62 mm;Metallschicht 1/4 W (0207), 1 %
+25;4;H1 H2 H3 H4;M3;Befestigungsloch M3 (3,2 mm, ohne Kupfer);MountingHole_3.2mm_M3;M3-Schraube + Abstandshalter >= 10 mm (nicht bestellen bei JLC)
++;7;-;JST XH Gegenstecker;Kabelseite: Gehaeuse XHP-2/3/4/5/7 + Crimpkontakte SXH-001T-P0.6 (oder fertig konfektionierte XH-Kabel);-;je Stecker J2-J8 passend zur Polzahl
++;4;-;Abstandshalter M3;Befestigung H1-H4, mind. 10 mm hoch (Loetstellen unten);-;M3-Abstandsbolzen + Schrauben, Kopf max. 6 mm (oder Nylon)
