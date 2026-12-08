@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include "serialUtils.h"
 
 //Litle Test-Program to test PWM and direction control of the motor driver for 1 motor 
 //Wichtiges Learning aus dem Test: 
@@ -14,12 +15,12 @@ constexpr uint16_t STEP_DELAY_MS = 100;
 
 void setup() {
   Serial.begin(115200);
-  Serial.println("Setup - Start");
-  Serial.println("Programm: Test für PWM und Richtung");
+  serial_utils::printHeader("Test für PWM und Richtung");
+  serial_utils::printSetupStart();
   pinMode(PIN_MOTOR_DIRECTION, OUTPUT);
   ledcSetup(CHANNEL_MOTOR, MOTOR_PWM_FREQUENCY, 10);
   ledcAttachPin(PIN_MOTOR_PWM, CHANNEL_MOTOR);
-  Serial.println("Setup - End");
+  serial_utils::printSetupEnd();
 }
 
 //direction true/false is enough for the test

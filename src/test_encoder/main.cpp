@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <ESP32Encoder.h>
 #include <pins.h>
+#include "serialUtils.h"
 // Testprogramm fuer einen JGB37-520 Encoder.
 //
 //   pio run -e test_encoder -t upload -t monitor
@@ -74,8 +75,7 @@ void setup() {
   Serial.begin(115200);
   delay(300);
 
-  Serial.println();
-  Serial.println("=== Encoder-Test JGB37-520 ===");
+  serial_utils::printHeader("Encoder-Test JGB37-520");
 
   // Schadet nicht, falls das Encoder-Board eigene Pull-ups hat - noetig,
   // falls die Ausgaenge offen sind. In 0.10.2 heisst der Wert UP, nicht puType::up.

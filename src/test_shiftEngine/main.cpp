@@ -2,7 +2,12 @@
 #include <Arduino.h>
 #include <ShiftEnginge.h>
 #include "pins.h"
+#include "serialUtils.h"
 #include <math.h>
+
+constexpr const char* PROGRAM_NAME = "Shiftengine Test";
+constexpr const char* PROGRAM_VERSION = "1.0.0";
+
 //Plan: 
 //Getriebe fertig bauen 
 //Ein echtes Drivetrain-Objekt basteln und das Komplettgetriebe durchtesten 
@@ -16,18 +21,18 @@ Drivetrain drivetrain(leftTrans, rightTrans, PIN_SHIFT_SERVO);
 constexpr uint8_t PIN_POTI = 36; 
 
 uint16_t getPotiValue();
+
 void setup() {
     Serial.begin(115200); 
-    Serial.println();
-    Serial.println("Program: Shiftengine Test");     
-    Serial.println("Setup - Start");
+    serial_utils::printHeader(PROGRAM_NAME, PROGRAM_VERSION);
+    serial_utils::printSetupStart();
 
     drivetrain.init(); 
     drivetrain.calibrate(); 
 
     pinMode(PIN_POTI, INPUT); 
 
-    Serial.println("Setup - End"); 
+    serial_utils::printSetupEnd();
 
     while (getPotiValue() >= 563) { 
       Serial.println("Plz set poti to 0.");  

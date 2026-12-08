@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <ESP32Servo.h>
 #include <Timer.h>
+#include "serialUtils.h"
 
 //new 
 constexpr uint8_t CHANNEL_MOTOR_LEFT = 2;
@@ -191,7 +192,8 @@ void calibrateMotors() {
 
 void setup() {
   Serial.begin(115200);
-  Serial.println("Setup - Start");
+  serial_utils::printHeader("Hauptprogramm");
+  serial_utils::printSetupStart();
 
   links.eingang.pin = PIN_LICHTSCHRANKE_L; 
 
@@ -206,7 +208,7 @@ void setup() {
   //servo.setPeriodHertz(50);  // analoger Servo -> 50 Hz. NICHT hochdrehen.
   //servo.attach(SERVO_PIN, 500, 2500);
   
-  Serial.println("Setup - End");
+  serial_utils::printSetupEnd();
 }
 
 void loop() {

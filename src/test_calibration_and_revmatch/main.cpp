@@ -2,6 +2,7 @@
 #include <ESP32Encoder.h>
 #include <Timer.h>
 #include "pins.h"
+#include "serialUtils.h"
 
 constexpr float GEAR_RATIO_FIRST = 13.0f / 47;
 constexpr float GEAR_RATIO_SECOND = 28.0f / 32;
@@ -169,8 +170,8 @@ uint8_t samplesInTolerance = 0;
 //-----------------------------------------------------------------------------------------------------
 void setup() {
   Serial.begin(115200);
-  Serial.println("Setup - Start");
-  Serial.println("Program: Calibration and RevMatch Test");
+  serial_utils::printHeader("Calibration and RevMatch Test");
+  serial_utils::printSetupStart();
 
   ledcSetup(CHANNEL_MOTOR, MOTOR_PWM_FREQUENCY, 10);
   ledcAttachPin(PIN_MOTOR_PWM, CHANNEL_MOTOR);
@@ -197,7 +198,7 @@ void setup() {
 
   firstGearSelected = rawGearReading = digitalRead(PIN_GEAR_INPUT) == HIGH;
 
-  Serial.println("Setup - End");
+  serial_utils::printSetupEnd();
 }
 
 //----------------------------------------------------------------------------------------------------

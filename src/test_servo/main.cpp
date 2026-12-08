@@ -2,6 +2,7 @@
 #include <ESP32Servo.h>
 #include "pins.h"
 #include <ShiftEnginge.h>
+#include "serialUtils.h"
 
 // Testprogramm: faehrt den Schaltservo (DS3218, 270-Grad-Version) langsam
 // zwischen den Gang-Endlagen der Firmware hin und her.
@@ -54,8 +55,7 @@ void setup() {
   Serial.begin(115200);
   delay(300);
 
-  Serial.println();
-  Serial.println("=== Servo-Test Schaltservo DS3218 ===");
+  serial_utils::printHeader("Servo-Test Schaltservo DS3218");
   Serial.printf("Pin: GPIO%d   Bereich: %d..%d us (Neutral %d us)\n",
                 PIN_SHIFT_SERVO, PULSE_MIN_US, PULSE_MAX_US, SERVO_MIDDLE_US);
 
