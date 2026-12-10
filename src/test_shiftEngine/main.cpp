@@ -2,7 +2,7 @@
 #include <Arduino.h>
 #include <ShiftEnginge.h>
 #include "pins.h"
-#include "serialUtils.h"
+#include <serialUtils.h>
 #include <math.h>
 
 constexpr const char* PROGRAM_NAME = "Shiftengine Test";
@@ -13,9 +13,12 @@ constexpr const char* PROGRAM_VERSION = "1.0.0";
 //Ein echtes Drivetrain-Objekt basteln und das Komplettgetriebe durchtesten 
 //Poti an irgendeinen Pin als Input
 
-Transmission leftTrans(PIN_MOTOR_PWM_LEFT, PIN_MOTOR_DIRECTION_LEFT, LEDC_CHANNEL_LEFT, PIN_PHOTOSENSOR_LEFT, PIN_HALLSENSOR_1_LEFT, PIN_HALLSENSOR_2_LEFT);
-Transmission rightTrans(PIN_MOTOR_PWM_RIGHT, PIN_MOTOR_DIRECTION_RIGHT, LEDC_CHANNEL_RIGHT, PIN_PHOTOSENSOR_RIGHT, PIN_HALLSENSOR_1_RIGHT, PIN_HALLSENSOR_2_RIGHT); 
-Drivetrain drivetrain(leftTrans, rightTrans, PIN_SHIFT_SERVO); 
+namespace L = pins::drivetrain::left;
+namespace R = pins::drivetrain::right;
+
+Transmission leftTrans(L::MOTOR_PWM, L::MOTOR_DIRECTION, ledc::MOTOR_LEFT, L::PHOTOSENSOR, L::HALLSENSOR_1, L::HALLSENSOR_2);
+Transmission rightTrans(R::MOTOR_PWM, R::MOTOR_DIRECTION, ledc::MOTOR_RIGHT, R::PHOTOSENSOR, R::HALLSENSOR_1, R::HALLSENSOR_2);
+Drivetrain drivetrain(leftTrans, rightTrans, pins::drivetrain::SHIFT_SERVO);
 
 //Pin 36, eigentlich Akkuspannung, aber für den Test i.O. 
 constexpr uint8_t PIN_POTI = 36; 

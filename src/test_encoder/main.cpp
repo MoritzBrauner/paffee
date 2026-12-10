@@ -12,9 +12,9 @@
 //   VCC (blau) -> 3V3, NICHT 5V   GND (schwarz) -> GND
 //   M1/M2 bleiben unangeschlossen.
 
-// Beides normale GPIOs, keine Strapping-Pins, interner Pull-up vorhanden.
-constexpr int PIN_C1 = PIN_HALLSENSOR_1_LEFT;
-constexpr int PIN_C2 = PIN_HALLSENSOR_2_LEFT;
+// Reine Eingangs-Pins ohne internen Pull-up: Der Pull-up muss auf der Encoderplatine sitzen.
+constexpr int PIN_C1 = pins::drivetrain::left::HALLSENSOR_1;
+constexpr int PIN_C2 = pins::drivetrain::left::HALLSENSOR_2;
 
 // ACHTUNG: Platzhalter. Rechnerisch 11 Impulse x 4 (Vollquadratur) x Untersetzung,
 // aber die Untersetzung weicht bei diesen Motoren gern von der Katalogangabe ab.

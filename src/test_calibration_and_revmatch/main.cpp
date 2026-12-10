@@ -19,11 +19,11 @@ constexpr uint16_t MOTOR_PWM_FREQUENCY = 20000;
 //  14     Gang-Schalter    gegen GND, interner Pull-up; offen = 1. Gang, geschlossen = 2. Gang
 //Diese Pins sind nur fuer den Pruefstand. Die finale Belegung steht in doku/08-esp32-pinbelegung.md, dort
 //auch, wie der Pruefstand zum Getriebe rechts wird.
-constexpr uint8_t PIN_HALL_SENSOR_1 = PIN_HALLSENSOR_1_LEFT;
-constexpr uint8_t PIN_HALL_SENSOR_2 = PIN_HALLSENSOR_2_LEFT;
-constexpr uint8_t PIN_MOTOR_PWM = PIN_MOTOR_PWM_LEFT;
-constexpr uint8_t PIN_MOTOR_DIRECTION = PIN_MOTOR_DIRECTION_LEFT;
-constexpr uint8_t PIN_PHOTOELECTRIC_SENSOR = PIN_PHOTOSENSOR_LEFT;
+constexpr uint8_t PIN_HALL_SENSOR_1 = pins::drivetrain::left::HALLSENSOR_1;
+constexpr uint8_t PIN_HALL_SENSOR_2 = pins::drivetrain::left::HALLSENSOR_2;
+constexpr uint8_t PIN_MOTOR_PWM = pins::drivetrain::left::MOTOR_PWM;
+constexpr uint8_t PIN_MOTOR_DIRECTION = pins::drivetrain::left::MOTOR_DIRECTION;
+constexpr uint8_t PIN_PHOTOELECTRIC_SENSOR = pins::drivetrain::left::PHOTOSENSOR;
 constexpr uint8_t PIN_GEAR_INPUT = 14;
 
 constexpr uint16_t CALIBRATION_SAMPLE_INTERVAL_MS = 100;

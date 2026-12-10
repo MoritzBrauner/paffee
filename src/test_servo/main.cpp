@@ -57,7 +57,7 @@ void setup() {
 
   serial_utils::printHeader("Servo-Test Schaltservo DS3218");
   Serial.printf("Pin: GPIO%d   Bereich: %d..%d us (Neutral %d us)\n",
-                PIN_SHIFT_SERVO, PULSE_MIN_US, PULSE_MAX_US, SERVO_MIDDLE_US);
+                pins::drivetrain::SHIFT_SERVO, PULSE_MIN_US, PULSE_MAX_US, SERVO_MIDDLE_US);
 
   // Gleiche Ansteuerung wie Drivetrain::init(): LEDC-Timer 0, 50 Hz, 16 Bit.
   // setTimerWidth(16) muss NACH attach() kommen (attach() setzt auf 10 Bit
@@ -68,7 +68,7 @@ void setup() {
   // Bewusst weiter aufgezogen als der Sweep-Bereich: attach() begrenzt
   // writeMicroseconds() hart. So kannst du oben PULSE_EXTRA_US aendern,
   // ohne hier nachziehen zu muessen.
-  servo.attach(PIN_SHIFT_SERVO, 500, 2500);
+  servo.attach(pins::drivetrain::SHIFT_SERVO, 500, 2500);
   servo.setTimerWidth(16);
 
   Serial.println("Fahre auf Mittelstellung...");
